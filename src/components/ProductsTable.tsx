@@ -1,116 +1,176 @@
 import { Add, MoreHoriz } from "@mui/icons-material";
-import { Box, Typography, Button } from "@mui/material";
-import { DataGrid, type GridColDef } from "@mui/x-data-grid";
+import { Box, Typography, IconButton } from "@mui/material";
+import {
+    DataGrid,
+    type GridColDef,
+    type GridPaginationModel,
+} from "@mui/x-data-grid";
+import { ruRU } from "@mui/x-data-grid/locales";
 import type { ProductDto } from "../modules/products/types";
 
 interface ProductsTableProps {
-    isLoading: boolean;
+    loading: boolean;
     rows?: ProductDto[];
+    total: number;
+    paginationModel: GridPaginationModel;
+    onPaginationModelChange: (model: GridPaginationModel) => void;
 }
 
-export const ProductsTable = ({ rows, isLoading }: ProductsTableProps) => {
+const centeredColumn = {
+    align: "center" as const,
+    headerAlign: "center" as const,
+};
+
+export const ProductsTable = ({
+    rows,
+    loading,
+    total,
+    onPaginationModelChange,
+    paginationModel,
+}: ProductsTableProps) => {
     const columns: GridColDef[] = [
         {
             field: "title",
             headerName: "Наименование",
+            flex: 2,
+            minWidth: 200,
             renderCell: ({ row }) => (
-                <Box display="flex" alignItems="center" gap={1}>
-                    <img width={45} height={45} src={row.images?.[0]} />
-                    <Typography>{row.title}</Typography>
+                <Box display="flex" alignItems="center" gap={1.5}>
+                    <Box
+                        component="img"
+                        src={row.images?.[0]}
+                        alt={row.title}
+                        sx={{
+                            width: 45,
+                            height: 45,
+                            objectFit: "cover",
+                            borderRadius: 1,
+                        }}
+                    />
+                    <Box>
+                        <Typography fontWeight={600}>{row.title}</Typography>
+                        <Typography variant="subtitle2" color="text.secondary">
+                            {row.category}
+                        </Typography>
+                    </Box>
                 </Box>
             ),
         },
         {
             field: "brand",
             headerName: "Вендор",
-            align: "center",
-            headerAlign: "center",
+            flex: 1,
+            minWidth: 100,
+            ...centeredColumn,
+            renderCell: ({ value }) => (
+                <Typography fontWeight={500} color="text.secondary">
+                    {value}
+                </Typography>
+            ),
         },
         {
             field: "sku",
             headerName: "Артикул",
-            align: "center",
-            headerAlign: "center",
+            flex: 1,
+            minWidth: 100,
+            ...centeredColumn,
         },
         {
             field: "rating",
             headerName: "Оценка",
-            align: "center",
-            headerAlign: "center",
-            renderCell: ({ row }) => {
-                const rating = row.rating;
-
-                return (
-                    <Typography variant="body2" sx={{ fontWeight: 500 }}>
-                        <Box
-                            component="span"
-                            sx={{
-                                color:
-                                    rating < 3 ? "error.main" : "text.primary",
-                            }}
-                        >
-                            {rating}
-                        </Box>
-                        <Box component="span" sx={{ color: "text.primary" }}>
-                            /5
-                        </Box>
-                    </Typography>
-                );
-            },
+            flex: 1,
+            minWidth: 80,
+            ...centeredColumn,
+            renderCell: ({ value }) => (
+                <Typography>
+                    <Box
+                        component="span"
+                        sx={{
+                            color: value < 3 ? "error.main" : "text.primary",
+                        }}
+                    >
+                        {value}
+                    </Box>
+                    <Box component="span" color="text.secondary">
+                        /5
+                    </Box>
+                </Typography>
+            ),
         },
         {
             field: "price",
             headerName: "Цена",
-            align: "center",
-            headerAlign: "center",
+            flex: 1,
+            minWidth: 80,
+            ...centeredColumn,
+            valueFormatter: (value) => `$${value}`,
         },
         {
             field: "stock",
             headerName: "Количество",
-            align: "center",
-            headerAlign: "center",
+            flex: 1,
+            minWidth: 100,
+            ...centeredColumn,
         },
         {
             field: "add",
             headerName: "",
-            align: "center",
+            width: 60,
+            sortable: false,
+            filterable: false,
+            disableColumnMenu: true,
+            ...centeredColumn,
             renderCell: () => (
-                <Box>
-                    <Button size="small" variant="contained">
-                        <Add />
-                    </Button>
-                </Box>
+                <IconButton size="small" color="primary">
+                    <Add />
+                </IconButton>
             ),
         },
         {
             field: "settings",
             headerName: "",
-            align: "center",
+            width: 60,
+            sortable: false,
+            filterable: false,
+            disableColumnMenu: true,
+            ...centeredColumn,
             renderCell: () => (
-                <Box>
-                    <Button size="small">
-                        <MoreHoriz />
-                    </Button>
-                </Box>
+                <IconButton size="small">
+                    <MoreHoriz />
+                </IconButton>
             ),
         },
     ];
 
-    console.log(isLoading);
-
     return (
         <DataGrid
-            rows={rows}
-            loading={isLoading}
-            columns={columns.map((col) => ({
-                ...col,
-                flex: 1,
-                minWidth: 100,
-            }))}
+            rows={rows ?? []}
+            loading={loading}
+            columns={columns}
             checkboxSelection
+            disableRowSelectionOnClick
+            paginationMode="server"
+            rowCount={total}
+            paginationModel={paginationModel}
+            onPaginationModelChange={onPaginationModelChange}
+            pageSizeOptions={[10, 30, 50, 100]}
             sx={{
-                width: "100%",
+                border: 0,
+                "& .MuiDataGrid-cell": {
+                    borderBottom: "1px solid #f0f0f0",
+                },
+                "& .MuiDataGrid-columnHeaders": {
+                    backgroundColor: "#fafafa",
+                    borderBottom: "2px solid #e0e0e0",
+                },
+                "& .MuiDataGrid-columnSeparator": {
+                    display: "none",
+                },
+                "& .MuiDataGrid-row:hover": {
+                    backgroundColor: "#f9f9f9",
+                },
             }}
+            localeText={ruRU.components.MuiDataGrid.defaultProps.localeText}
         />
     );
 };

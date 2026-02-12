@@ -52,9 +52,14 @@ export interface ProductsResponseDto {
 }
 
 export interface GetProductsResult {
-    products: ProductDto[]
+    products: ProductDto[];
+    total: number;
+    skip: number;
+    limit: number;
 }
 
 export interface GetProductsParams {
     q?: string;
+    limit?: number;
+    skip?: number;
 }

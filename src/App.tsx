@@ -1,5 +1,4 @@
 import { QueryClientProvider } from "@tanstack/react-query";
-import "./App.css";
 import { Auth } from "./components/Auth";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { Products } from "./components/Products";
