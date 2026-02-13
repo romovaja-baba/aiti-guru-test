@@ -22,6 +22,7 @@ export const useProducts = (
             q
                 ? Service.searchProducts({ q, limit, skip })
                 : Service.getProducts({ limit, skip }),
+        staleTime: 60 * 1000,
         placeholderData: keepPreviousData,
     });
 };
