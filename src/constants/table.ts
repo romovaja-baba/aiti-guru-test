@@ -31,7 +31,6 @@ export const TABLE_STYLES = {
     },
     "& .MuiDataGrid-columnHeaders": {
         backgroundColor: "#fafafa",
-        borderBottom: "2px solid #e0e0e0",
     },
     "& .MuiDataGrid-columnSeparator": {
         display: "none",

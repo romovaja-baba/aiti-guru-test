@@ -14,7 +14,7 @@ export const theme = createTheme({
             contrastText: "#000000",
         },
         text: {
-            secondary: "#C9C9C9",
+            secondary: "#9C9C9C",
         },
     },
     shape: {

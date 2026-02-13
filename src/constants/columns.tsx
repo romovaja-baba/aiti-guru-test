@@ -74,9 +74,7 @@ export const getProductsTableColumns = (): GridColDef[] => [
                     >
                         {value}
                     </Box>
-                    <Box component="span" color="text.secondary">
-                        /5
-                    </Box>
+                    <Box component="span">/5</Box>
                 </Typography>
             </Box>
         ),
