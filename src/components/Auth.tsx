@@ -1,20 +1,24 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
     Alert,
     Box,
     Button,
-    Card,
-    CardContent,
-    CardHeader,
     Checkbox,
     Divider,
     FormControlLabel,
-    FormHelperText,
-    Input,
-    InputLabel,
+    IconButton,
+    InputAdornment,
     Link,
+    TextField,
     Typography,
 } from "@mui/material";
+import {
+    Close,
+    Lock,
+    Visibility,
+    VisibilityOff,
+    PersonOutline,
+} from "@mui/icons-material";
 import { useAuth } from "../modules/auth/query";
 import { useForm, Controller } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
@@ -29,6 +33,7 @@ interface AuthFormData {
 export const Auth = () => {
     const navigate = useNavigate();
     const loginMutation = useAuth();
+    const [showPassword, setShowPassword] = useState(false);
 
     useEffect(() => {
         if (tokenService.getToken()) {
@@ -40,20 +45,23 @@ export const Auth = () => {
         control,
         handleSubmit,
         formState: { errors, isSubmitting },
+        setValue,
+        watch,
     } = useForm<AuthFormData>({
         defaultValues: {
-            username: "emilys", //emilys
-            password: "emilyspass", //emilyspass
+            username: "emilys",
+            password: "emilyspass",
             rememberMe: false,
         },
     });
+
+    const usernameValue = watch("username");
 
     const onSubmit = (data: AuthFormData) => {
         loginMutation.mutate(
             {
                 username: data.username,
                 password: data.password,
-                // expiresInMins: data.rememberMe ? 60 * 24 * 7 : 60,
             },
             {
                 onSuccess: (responseData) => {
@@ -71,67 +79,96 @@ export const Auth = () => {
         );
     };
 
+    const handleClearUsername = () => setValue("username", "");
+    const handleTogglePassword = () => setShowPassword((prev) => !prev);
+
     return (
-        <Card sx={{ maxWidth: 450, mx: "auto", mt: 8 }}>
-            <CardHeader
-                title="Добро пожаловать!"
-                subheader="Пожалуйста, авторизуйтесь"
-                slotProps={{
-                    title: { variant: "h5", align: "center" },
-                    subheader: { align: "center" },
+        <Box
+            p={0.5}
+            bgcolor="#FFF"
+            mx="auto"
+            mt={16}
+            maxWidth={520}
+            borderRadius="40px"
+            sx={{ boxShadow: "0px 24px 24px rgba(0, 0, 0, 0.12)" }}
+        >
+            <Box
+                p="48px"
+                borderRadius="36px"
+                display="flex"
+                flexDirection="column"
+                gap="36px"
+                sx={{
+                    background:
+                        "linear-gradient(180deg, #F7F7F7 0%, #FFFFFF 100%)",
                 }}
-                sx={{ pb: 0 }}
-            />
-            <CardContent>
-                {loginMutation.isError && (
-                    <Alert severity="error" sx={{ mb: 2 }}>
-                        {loginMutation.error?.response?.data?.message ||
-                            "Ошибка авторизации. Проверьте логин и пароль."}
-                    </Alert>
-                )}
+            >
+                <Box>Image</Box>
+                <Box>
+                    <Typography variant="h4" align="center" fontWeight={600}>
+                        Добро пожаловать!
+                    </Typography>
+                    <Typography align="center" color="text.secondary">
+                        Пожалуйста, авторизуйтесь
+                    </Typography>
+                </Box>
 
                 <form onSubmit={handleSubmit(onSubmit)}>
-                    <Box sx={{ mb: 2 }}>
-                        <InputLabel
-                            htmlFor="username"
-                            required
-                            error={!!errors.username}
-                        >
-                            Логин
-                        </InputLabel>
+                    <Box display="flex" flexDirection="column" gap={2}>
+                        {loginMutation.isError && (
+                            <Alert severity="error">
+                                {loginMutation.error?.response?.data?.message ||
+                                    "Ошибка авторизации. Проверьте логин и пароль."}
+                            </Alert>
+                        )}
+
                         <Controller
                             name="username"
                             control={control}
-                            rules={{
-                                required: "Пожалуйста, введите логин",
-                            }}
+                            rules={{ required: "Пожалуйста, введите логин" }}
                             render={({ field }) => (
-                                <Input
+                                <TextField
                                     {...field}
-                                    id="username"
-                                    placeholder="username"
+                                    label="Логин"
+                                    placeholder="Введите логин"
+                                    required
                                     fullWidth
                                     error={!!errors.username}
+                                    helperText={errors.username?.message}
                                     disabled={
                                         isSubmitting || loginMutation.isPending
                                     }
+                                    slotProps={{
+                                        input: {
+                                            sx: { borderRadius: 1.5 },
+                                            startAdornment: (
+                                                <InputAdornment position="start">
+                                                    <PersonOutline color="action" />
+                                                </InputAdornment>
+                                            ),
+                                            endAdornment: usernameValue && (
+                                                <InputAdornment position="end">
+                                                    <IconButton
+                                                        onClick={
+                                                            handleClearUsername
+                                                        }
+                                                        edge="end"
+                                                        size="small"
+                                                        disabled={
+                                                            isSubmitting ||
+                                                            loginMutation.isPending
+                                                        }
+                                                    >
+                                                        <Close fontSize="small" />
+                                                    </IconButton>
+                                                </InputAdornment>
+                                            ),
+                                        },
+                                    }}
                                 />
                             )}
                         />
-                        {errors.username && (
-                            <FormHelperText error>
-                                {errors.username.message}
-                            </FormHelperText>
-                        )}
-                    </Box>
-                    <Box sx={{ mb: 2 }}>
-                        <InputLabel
-                            htmlFor="password"
-                            required
-                            error={!!errors.password}
-                        >
-                            Пароль
-                        </InputLabel>
+
                         <Controller
                             name="password"
                             control={control}
@@ -144,26 +181,52 @@ export const Auth = () => {
                                 },
                             }}
                             render={({ field }) => (
-                                <Input
+                                <TextField
                                     {...field}
-                                    id="password"
-                                    type="password"
-                                    placeholder="••••••••"
+                                    label="Пароль"
+                                    type={showPassword ? "text" : "password"}
+                                    required
+                                    placeholder="Введите пароль"
                                     fullWidth
                                     error={!!errors.password}
+                                    helperText={errors.password?.message}
                                     disabled={
                                         isSubmitting || loginMutation.isPending
                                     }
+                                    slotProps={{
+                                        input: {
+                                            sx: { borderRadius: 1.5 },
+                                            startAdornment: (
+                                                <InputAdornment position="start">
+                                                    <Lock color="action" />
+                                                </InputAdornment>
+                                            ),
+                                            endAdornment: (
+                                                <InputAdornment position="end">
+                                                    <IconButton
+                                                        onClick={
+                                                            handleTogglePassword
+                                                        }
+                                                        edge="end"
+                                                        size="small"
+                                                        disabled={
+                                                            isSubmitting ||
+                                                            loginMutation.isPending
+                                                        }
+                                                    >
+                                                        {showPassword ? (
+                                                            <VisibilityOff fontSize="small" />
+                                                        ) : (
+                                                            <Visibility fontSize="small" />
+                                                        )}
+                                                    </IconButton>
+                                                </InputAdornment>
+                                            ),
+                                        },
+                                    }}
                                 />
                             )}
                         />
-                        {errors.password && (
-                            <FormHelperText error>
-                                {errors.password.message}
-                            </FormHelperText>
-                        )}
-                    </Box>
-                    <Box sx={{ mb: 3 }}>
                         <Controller
                             name="rememberMe"
                             control={control}
@@ -183,19 +246,18 @@ export const Auth = () => {
                                 />
                             )}
                         />
+                        <Button
+                            type="submit"
+                            variant="contained"
+                            fullWidth
+                            size="large"
+                            disabled={isSubmitting || loginMutation.isPending}
+                        >
+                            {loginMutation.isPending ? "Вход..." : "Войти"}
+                        </Button>
                     </Box>
-                    <Button
-                        type="submit"
-                        variant="contained"
-                        fullWidth
-                        size="large"
-                        disabled={isSubmitting || loginMutation.isPending}
-                        sx={{ mb: 2 }}
-                    >
-                        {loginMutation.isPending ? "Вход..." : "Войти"}
-                    </Button>
                 </form>
-                <Divider sx={{ my: 2 }}>
+                <Divider>
                     <Typography color="text.secondary" variant="body2">
                         или
                     </Typography>
@@ -212,7 +274,7 @@ export const Auth = () => {
                         Создать
                     </Link>
                 </Box>
-            </CardContent>
-        </Card>
+            </Box>
+        </Box>
     );
 };

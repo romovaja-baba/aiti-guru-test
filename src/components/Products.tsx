@@ -1,24 +1,18 @@
-import { AddCircleOutline, Refresh, Search } from "@mui/icons-material";
-import {
-    Box,
-    Button,
-    IconButton,
-    Input,
-    InputAdornment,
-    Typography,
-} from "@mui/material";
+import { AddCircleOutline, Search, Sync } from "@mui/icons-material";
+import { Box, Button, Input, InputAdornment, Typography } from "@mui/material";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { queryClient, tokenService } from "../config/axios";
 import { useProducts } from "../modules/products/query";
 import type { GetProductsParams } from "../modules/products/types";
 import { AddProductModal } from "./AddProductModal";
 import { ProductsTable } from "./ProductsTable";
+import { logout } from "../utils/utils";
 
 const CARD_STYLES = {
     bgcolor: "#FFF",
     borderRadius: 4,
     p: "30px",
+    mt: "20px",
 } as const;
 
 const DEFAULT_PAGE_SIZE = 30;
@@ -62,18 +56,14 @@ export const Products = () => {
         setPaginationModel(model);
     };
 
-    const handleLogout = () => {
-        tokenService.clearTokens();
-        queryClient.clear();
-        navigate("/login", { replace: true });
-    };
+    const handleLogout = () => logout(navigate);
 
     const toggleAddProductModal = () => {
         setIsAddProductModal((prev) => !prev);
     };
 
     return (
-        <Box width="100%" display="flex" flexDirection="column" gap={4}>
+        <Box width="100%" display="flex" flexDirection="column">
             <Box
                 display="flex"
                 alignItems="center"
@@ -129,9 +119,13 @@ export const Products = () => {
                     </Typography>
 
                     <Box display="flex" gap={1}>
-                        <IconButton onClick={() => refetch()} color="default">
-                            <Refresh />
-                        </IconButton>
+                        <Button
+                            variant="outlined"
+                            onClick={() => refetch()}
+                            sx={{ minWidth: "auto", px: 1.5, py: 1 }}
+                        >
+                            <Sync />
+                        </Button>
                         <Button
                             variant="contained"
                             startIcon={<AddCircleOutline />}

@@ -4,23 +4,27 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { Products } from "./components/Products";
 import { queryClient } from "./config/axios";
 import { ProtectedRoute } from "./components/ProtectedRoute";
+import { ThemeProvider } from "@mui/material";
+import { theme } from "./config/theme";
 
 export default function App() {
     return (
         <QueryClientProvider client={queryClient}>
             <BrowserRouter>
-                <Routes>
-                    <Route
-                        path="/"
-                        element={
-                            <ProtectedRoute>
-                                <Products />
-                            </ProtectedRoute>
-                        }
-                    />
-                    <Route path="/login" element={<Auth />} />
-                    <Route path="*" element={<Navigate to="/" replace />} />
-                </Routes>
+                <ThemeProvider theme={theme}>
+                    <Routes>
+                        <Route
+                            path="/"
+                            element={
+                                <ProtectedRoute>
+                                    <Products />
+                                </ProtectedRoute>
+                            }
+                        />
+                        <Route path="/login" element={<Auth />} />
+                        <Route path="*" element={<Navigate to="/" replace />} />
+                    </Routes>
+                </ThemeProvider>
             </BrowserRouter>
         </QueryClientProvider>
     );
